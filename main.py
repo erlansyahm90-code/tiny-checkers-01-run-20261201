@@ -1,18 +1,18 @@
 import json,os
 from urllib.request import urlopen
 EU=os.getenv("MAKEFUN_ENV_URL")or exit(1)
-Q=[(i//4,(i%4)*2+i//4%2)for i in range(32)]
+Q=[(i//4,i%4*2+i//4%2)for i in range(32)]
 E4=((-1,-1),(-1,1),(1,-1),(1,1))
-S=[tuple((r+d)*4+((f+e)-(r+d)%2)//2 if 0<=r+d<8 and 0<=f+e<8 else -1 for d,e in E4)for r,f in Q]
-D=[(0,1,2,3),(0,1),0,(2,3),(0,1,2,3)]
+S=[tuple(((r+d)*8+f+e)//2 if 0<=r+d<8 and 0<=f+e<8 else -1 for d,e in E4)for r,f in Q]
+J=(0,1,2,3)
+D=[J,(0,1),0,(2,3),J]
 Ad=(0,0,2,4,7,11,16,0)
-Mn=tuple(Ad[r]+(3 if 1<r<6 and 1<f<6 else 0)-(f%7==0)+(8-(f==4)*4 if f and r==0 else 0)for r,f in Q)
+Mn=tuple(Ad[r]+(3 if 1<r<6 and 1<f<6 else 0)-(f%7==0)+(8-4*(f==4) if f and r==0 else 0)for r,f in Q)
 Kg=tuple(3*(min(f,7-f)+min(r,7-r))-6 for r,f in Q)
-W=130
 T=[tuple(-x for x in Kg[::-1]),tuple(-x for x in Mn[::-1]),(0,)*32,Mn,Kg]
-G=[-W,-100,0,100,W]
+G=[-130,-100,0,100,130]
 z=1
-Z=[[(z:=z*6364136223846793005&(1<<64)-1)for i in range(32)]for k in range(5)]
+Z=[[(z:=z*6364136223846793005%2**64)for i in range(32)]for k in range(5)]
 I=z
 mt=ps=pc=zh=nn=bd=0
 tt={};ki={};hi=[0]*2048
@@ -59,13 +59,13 @@ def U(b,v,s,u):
  for x,w in zip(c,q):
   b[x]=w;zh^=Z[w+2][x];ps+=T[w+2][x];mt+=G[w+2];pc+=1
  b[h[0]]=p;zh^=Z[p+2][h[0]];ps+=T[p+2][h[0]]
-def V(b,v):return sum(W if abs(b[x])==2 else 100 for x in v[1])
+def V(b,v):return sum(abs(G[b[x]+2])for x in v[1])
 def O(b,s,d,a,e,l,q):
  global nn
  nn+=1
  if nn>bd:raise X
  if q>=40:return 0
- k=zh^(0 if s==1 else I);n=tt.get(k);t=None
+ k=zh^(0 if s==1 else I);n=d>0 and tt.get(k);t=None
  if n:
   if n[0]>=d:
    if n[2]==0:return n[1]
@@ -87,7 +87,8 @@ def O(b,s,d,a,e,l,q):
   if not v:return -E+l
   z=ki.get(l,());y=0 if s==1 else 1024
   def K(v):
-   if v[1]:return 100000+V(b,v)*10+(500 if abs(b[v[0][0]])==1 and(v[0][-1]>27 if s==1 else v[0][-1]<4)else 0)
+   if v==t:return 10*E
+   if v[1]:return E+V(b,v)*10+(500 if abs(b[v[0][0]])==1 and(v[0][-1]>27 if s==1 else v[0][-1]<4)else 0)
    x=v[0][0]*32+v[0][-1]
    if x in z:return 40000
    return hi[y+x]
@@ -104,14 +105,14 @@ def O(b,s,d,a,e,l,q):
     hi[y+j]+=d*d
    break
  o=(f>=e)+(f<=a0)*2
- tt[k]=(d,f,o,g)
+ if d>0:tt[k]=(d,f,o,g)
  return e if d<=0 and f>=e else f
 def R(b,s,q=0):
  global nn,tt,ki,bd
  v,w=M(b,s)
  if len(v)==1:return v[0]
  if w:v.sort(key=lambda x:-V(b,x))
- nn=0;tt={};ki={};bd=min(26000,16000+(24-pc)*500);f=v[0]
+ nn=0;tt={};ki={};bd=min(20000,12000+(24-pc)*500);f=v[0]
  try:
   for d in range(1,13):
    g=None;r=-E-1;a=-E-1
